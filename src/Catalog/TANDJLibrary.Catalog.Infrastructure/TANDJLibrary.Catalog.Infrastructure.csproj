@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\TANDJLibrary.Catalog.Application\TANDJLibrary.Catalog.Application.csproj" />
+    <ProjectReference Include="..\TANDJLibrary.Catalog.Domain\TANDJLibrary.Catalog.Domain.csproj" />
+    <ProjectReference Include="..\..\Shared\TANDJLibrary.Shared.Contracts\TANDJLibrary.Shared.Contracts.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

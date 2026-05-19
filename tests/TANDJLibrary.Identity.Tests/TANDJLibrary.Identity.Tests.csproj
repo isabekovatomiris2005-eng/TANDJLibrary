@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="Moq" Version="4.20.72" />
+    <PackageReference Include="FluentAssertions" Version="6.12.2" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Identity\TANDJLibrary.Identity.Application\TANDJLibrary.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\src\Identity\TANDJLibrary.Identity.Domain\TANDJLibrary.Identity.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Identity\TANDJLibrary.Identity.Infrastructure\TANDJLibrary.Identity.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,144 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  catalog-service:
+    build:
+      context: .
+      dockerfile: src/Catalog/TANDJLibrary.Catalog.WebApi/Dockerfile
+    image: tandj/catalog-service:latest
+    ports:
+      - "5001:5001"
+    environment:
+      ASPNETCORE_URLS: http://+:5001
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=tandj_catalog;Username=postgres;Password=postgres
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: guest
+      RabbitMQ__Password: guest
+      Redis__ConnectionString: redis:6379
+      JwtSettings__Secret: TANDJLibrary-Super-Secret-Key-Min-32-Chars!!
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  ordering-service:
+    build:
+      context: .
+      dockerfile: src/Ordering/TANDJLibrary.Ordering.WebApi/Dockerfile
+    image: tandj/ordering-service:latest
+    ports:
+      - "5002:5002"
+    environment:
+      ASPNETCORE_URLS: http://+:5002
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=tandj_ordering;Username=postgres;Password=postgres
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: guest
+      RabbitMQ__Password: guest
+      JwtSettings__Secret: TANDJLibrary-Super-Secret-Key-Min-32-Chars!!
+      JwtSettings__Issuer: TANDJLibrary
+      JwtSettings__Audience: TANDJLibrary
+      CatalogApi__BaseUrl: http://catalog-service:5001
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      catalog-service:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5002/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  identity-service:
+    build:
+      context: .
+      dockerfile: src/Identity/TANDJLibrary.Identity.WebApi/Dockerfile
+    image: tandj/identity-service:latest
+    ports:
+      - "5003:5003"
+    environment:
+      ASPNETCORE_URLS: http://+:5003
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=tandj_identity;Username=postgres;Password=postgres
+      JwtSettings__Secret: TANDJLibrary-Super-Secret-Key-Min-32-Chars!!
+      JwtSettings__Issuer: TANDJLibrary
+      JwtSettings__Audience: TANDJLibrary
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5003/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/ApiGateway/TANDJLibrary.ApiGateway/Dockerfile
+    image: tandj/api-gateway:latest
+    ports:
+      - "5000:5000"
+    environment:
+      ASPNETCORE_URLS: http://+:5000
+      JwtSettings__Secret: TANDJLibrary-Super-Secret-Key-Min-32-Chars!!
+    depends_on:
+      - catalog-service
+      - ordering-service
+      - identity-service
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  postgres_data:

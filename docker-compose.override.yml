@@ -1,0 +1,17 @@
+services:
+  catalog-service:
+    environment:
+      Logging__LogLevel__Default: Debug
+      Logging__LogLevel__Microsoft: Information
+
+  ordering-service:
+    environment:
+      Logging__LogLevel__Default: Debug
+
+  identity-service:
+    environment:
+      Logging__LogLevel__Default: Debug
+
+  api-gateway:
+    environment:
+      Logging__LogLevel__Default: Debug

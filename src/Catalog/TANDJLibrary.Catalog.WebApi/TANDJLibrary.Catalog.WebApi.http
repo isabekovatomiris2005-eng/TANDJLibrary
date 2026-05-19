@@ -1,0 +1,6 @@
+@TANDJLibrary.Catalog.WebApi_HostAddress = http://localhost:5097
+
+GET {{TANDJLibrary.Catalog.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

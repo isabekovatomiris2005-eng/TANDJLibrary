@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\TANDJLibrary.Identity.Domain\TANDJLibrary.Identity.Domain.csproj" />
+    <ProjectReference Include="..\..\Shared\TANDJLibrary.Shared.Exceptions\TANDJLibrary.Shared.Exceptions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+  </ItemGroup>
+
+</Project>
